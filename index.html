@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Refund Request</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* FIXED LAYOUT */
+.container {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 380px;
+
+  display: flex;
+  flex-direction: column; /* 🔥 MAIN FIX */
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  display: block;
+}
+
+input.error, select.error {
+  border: 2px solid red;
+}
+
+/* Button */
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  background: #28a745;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button:disabled {
+  background: gray;
+}
+
+/* Popup */
+.popup {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-content {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  width: 85%;
+  max-width: 320px;
+}
+
+#timer {
+  font-size: 18px;
+  font-weight: 600;
+  color: red;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>💸 Refund Request</h2>
+
+  <input type="text" id="name" placeholder="👤 Full Name">
+  <input type="tel" id="phone" placeholder="📱 Phone Number">
+  <input type="number" id="age" placeholder="🎂 Age">
+
+  <select id="payment">
+    <option value="">💳 Payment Method</option>
+    <option>📲 PhonePe</option>
+    <option>📲 Google Pay</option>
+  </select>
+
+  <input type="text" id="upi" placeholder="🏦 UPI ID">
+
+  <button id="submitBtn" onclick="startProcess()" disabled>🚀 Submit</button>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-content">
+
+    <h3>✅ Request Submitted</h3>
+    <p>💰 Your refund will be processed within 2 days securely 🔒</p>
+
+    <hr style="margin:15px 0;">
+
+    <h3>🙏 Thank You!</h3>
+    <p>⏳ Remaining Time:</p>
+    <div id="timer">48:00:00</div>
+
+    <button onclick="closePopup()">OK 👍</button>
+  </div>
+</div>
+
+<script>
+
+// VALIDATION
+function validateForm() {
+  let name = document.getElementById("name");
+  let phone = document.getElementById("phone");
+  let age = document.getElementById("age");
+  let payment = document.getElementById("payment");
+  let upi = document.getElementById("upi");
+  let btn = document.getElementById("submitBtn");
+
+  let valid = true;
+
+  [name, phone, age, payment, upi].forEach(el => el.classList.remove("error"));
+
+  if (name.value.trim() === "") {
+    name.classList.add("error");
+    valid = false;
+  }
+
+  if (!/^[0-9]{10}$/.test(phone.value)) {
+    phone.classList.add("error");
+    valid = false;
+  }
+
+  if (age.value === "" || age.value < 10 || age.value > 100) {
+    age.classList.add("error");
+    valid = false;
+  }
+
+  if (payment.value === "") {
+    payment.classList.add("error");
+    valid = false;
+  }
+
+  if (!/^[a-zA-Z0-9.\-_]{2,}@[a-zA-Z]{2,}$/.test(upi.value)) {
+    upi.classList.add("error");
+    valid = false;
+  }
+
+  btn.disabled = !valid;
+}
+
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", validateForm);
+});
+
+// START PROCESS
+function startProcess() {
+  let now = new Date().getTime();
+
+  if (!localStorage.getItem("refundStart")) {
+    localStorage.setItem("refundStart", now);
+  }
+
+  showPopup();
+  startTimer();
+}
+
+// POPUP
+function showPopup() {
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+// TIMER
+function startTimer() {
+  let startTime = localStorage.getItem("refundStart");
+  let totalTime = 48 * 60 * 60 * 1000;
+
+  setInterval(() => {
+    let now = new Date().getTime();
+    let remaining = totalTime - (now - startTime);
+
+    if (remaining <= 0) {
+      document.getElementById("timer").innerHTML = "✅ Completed";
+      return;
+    }
+
+    let h = Math.floor(remaining / (1000 * 60 * 60));
+    let m = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+    let s = Math.floor((remaining % (1000 * 60)) / 1000);
+
+    document.getElementById("timer").innerHTML = `${h}h ${m}m ${s}s`;
+
+  }, 1000);
+}
+
+// AUTO LOAD
+window.onload = function() {
+  if (localStorage.getItem("refundStart")) {
+    showPopup();
+    startTimer();
+  }
+}
+
+</script>
+
+</body>
+</html>
